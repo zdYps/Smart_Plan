@@ -734,7 +734,8 @@ $("rsvBtn").addEventListener("click",()=>{
     dev:P?{b:P.b,g:P.g,name:P.name,cap:String(P.meta||"").split("|")[0].trim(),price:P.price,color:st.color||""}:null,
     contract:st.disc==="s24"?"선택약정":"공시지원금",
     plan:L?L.name:"",plan2:DATA.plan2?DATA.plan2.name:"",
-    extra:st.extra||0,
+    extra:st.extra||0,fam:!!st.fam,
+    sub:st.sub?{type:st.sub.type,g:st.sub.g,o:(st.sub.o||[]).slice(),text:st.sub.text}:null,
     insYN:st.ins==="N"?"N":(st.ins==="Y"&&st.insProd?"Y":""),ins:st.insProd?st.insProd.n:"",insPrice:st.insProd?st.insProd.p:0,
     card:st.card==="none"?"선택 안함":(ck?CO[ck]:"")};
   try{localStorage.setItem("reserve-prefill",JSON.stringify(p))}catch(e){toast("이 화면에서는 예약 단말 목록으로 넘길 수 없어요");return}
