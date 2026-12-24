@@ -223,6 +223,8 @@ button{font:inherit;color:inherit}
 .box.nochg{border:2px solid var(--sub);padding:26px 20px;text-align:center}
 .box.nochg h3{margin:0;color:var(--sub);font-size:16px}
 .box.nochg .meta,.box.nochg .price{display:none}.box.nochg .pl{justify-content:center;margin:0}
+#openLock{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#openLock .pinbox{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(320px,100%);padding-top:22px}
 #imgov{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:120;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch}
 #imgov[hidden]{display:none}
 #imgov .imgbox{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -914,6 +916,10 @@ select:focus,input:focus{border-color:var(--pr);box-shadow:0 0 0 3px var(--prs)}
 #pm .sheet{max-width:640px}
 #px{background:none;border:0;font-size:22px;color:var(--mut);cursor:pointer}
 #pq{margin:0 0 6px}
+#pq[hidden]{display:none}
+.mhr{display:flex;align-items:center;gap:4px}
+#psb{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
+#psb.on{background:var(--prs);color:var(--pr)}
 .ps{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 8px;padding:8px 10px;background:var(--bg);border-radius:10px;cursor:pointer}.ps .gv{color:var(--pr);font-size:12px}.pg[hidden]{display:none}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .pc{padding:14px;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);font-family:inherit;text-align:left;cursor:pointer}
@@ -1002,13 +1008,14 @@ input.y::placeholder{color:var(--yt);font-weight:600;opacity:.75}
 .bw{display:flex;justify-content:center;align-items:center;min-height:24px}
 .bdg{display:inline-block;background:var(--ok);color:#fff;font-size:12px;font-weight:800;padding:3px 12px;border-radius:99px;box-shadow:0 2px 6px rgba(11,143,110,.35)}
 .pc.rec{border:2px solid var(--ok);background:var(--okbg)}
+.scl{justify-content:center;margin-top:12px;font-size:13px}
 .rl{display:inline-block;font-style:normal;font-size:11px;font-weight:800;color:var(--ok);margin-bottom:4px}
 </style>
 <div class="shell">
 <div class="page">
 <div class="panel" id="devbox"><label class="fl" style="margin-top:0">기기</label><button type="button" id="devbtn">기기를 선택하세요</button><select class="dev-s" style="display:none"></select></div>
 <div id="md" hidden><div class="sheet"><div class="mh"><b>기기 선택</b><button type="button" id="mx" aria-label="닫기">✕</button></div><input id="q" placeholder="검색"><div class="seg" id="bs" style="grid-template-columns:1fr 1fr"></div><div class="seg" id="gs" style="grid-template-columns:repeat(3,1fr)"></div><div id="ml"></div></div></div>
-<div id="pm" hidden><div class="sheet"><div class="mh"><b>요금제 선택</b><button type="button" id="px" aria-label="닫기">✕</button></div><input id="pq" placeholder="검색"><div id="pl"></div></div></div>
+<div id="pm" hidden><div class="sheet"><div class="mh"><b>요금제 선택</b><span class="mhr"><button type="button" id="psb" aria-label="요금제 검색"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button><button type="button" id="px" aria-label="닫기">✕</button></span></div><input id="pq" placeholder="요금제 이름 검색" hidden><div id="pl"></div></div></div>
 <div class="wrap" id="wrap"></div>
 <div id="cmp"></div>
 </div>
@@ -1068,6 +1075,7 @@ return '<section class="panel" id="'+c.id+'"><button type="button" class="ph"><s
 +'<div class="fl"><div class="lh"><span>추가지원금</span>'+(c.id==="A"?'<label class="auto"><input type="checkbox" class="ac">자동계산</label>':'')+'</div><div class="won"><input class="e y" inputmode="numeric" placeholder="금액 입력" value="'+(c.same?"0":"")+'"></div>'+'<div class="amsg">&nbsp;</div></div></div>'
 +'<div class="sep">'+(c.same?"요금제 변경 없음":"6개월 뒤 요금제 변경")+'</div>'
 +'<div class="fl" style="margin-top:8px">'+(c.same?'<span style="visibility:hidden">변경 요금제</span>':'변경 요금제')+'<button type="button" class="pbtn" data-w="p2"'+(c.same?" disabled":"")+'>'+(c.same?"현재 요금제와 동일":"요금제를 선택하세요")+'</button><select class="p2" style="display:none">'+pOpts("")+'</select></div>'
++(c.id==="A"?'<label class="auto scl"><input type="checkbox" class="scc">마지막 6개월 선약 승계</label>':'<label class="auto scl" style="visibility:hidden" aria-hidden="true"><input type="checkbox" disabled tabindex="-1">마지막 6개월 선약 승계</label>')
 +'<div class="opts"></div><button type="button" class="dtb">상세 내역 보기 ▾</button><div class="det"></div><div class="mm"></div><div class="tot"><span>2년 합계</span><strong></strong></div></div></section>';
 }
 function inst(rem){
@@ -1084,16 +1092,20 @@ var p1=pp($(".p1",p)),p2=pp($(".p2",p));
 var g=num($(".g",p)),e=num($(".e",p));
 var fg=1-(X.fam?0.3:0),fs=fg-0.25,ci=X.ci,ct=X.ct;
 var m6g=Math.max(p1*fg-ct,0)*6,c18g=Math.max(p2*fg-ct,0)*18,m6s=Math.max(p1*fs-ct,0)*6,c18s=Math.max(p2*fs-ct,0)*18;
+/* A: 마지막 6개월 선택약정 승계 체크 시 → 6개월 현재요금제 + 12개월 변경요금제 + 6개월 변경요금제(선택약정 25% 할인) */
+var sc=id==="A"&&$(".scc",p).checked,x12g=Math.max(p2*fg-ct,0)*12,x6g=Math.max(p2*fs-ct,0)*6;
+if(sc)c18g=x12g+x6g;
 var R={g:mk(m6g,d.p-g-e-ci,c18g),s:mk(m6s,d.p-e-ci,c18s)};
 var best=R.g.t<=R.s.t?"g":"s",k=sel[id]||best,diff=Math.abs(R.g.t-R.s.t);
 var cards=[["g","공통지원금","휴대폰 가격 할인"],["s","선택약정","통신요금 25% 할인"]];
 $(".opts",p).innerHTML=cards.map(function(x){
 return '<button type="button" class="opt'+(k===x[0]?" on":"")+'" data-k="'+x[0]+'"><span class="r"></span><span><span class="ot">'+x[1]+'</span><span class="os">'+x[2]+'</span></span><span class="ov">'+fmt(R[x[0]].t)+"원</span></button>"}).join("")+'<div class="bw">'+(best==="g"&&diff>0?'<span class="bdg">더 저렴</span>':"")+'</div><div class="bw">'+(best==="s"&&diff>0?'<span class="bdg">더 저렴</span>':"")+'</div>';
 var s=R[k],dv=(R[k].rem+R[k].fee)/24,pf=(k==="g"?fg:fs);
-var base=[["6개월 요금",s.m6],["남은 기기값",s.rem],["할부수수료 (연 5.9%)",s.fee],["남은 18개월 요금",s.chg]];
+var base=[["6개월 요금",s.m6],["남은 기기값",s.rem],["할부수수료 (연 5.9%)",s.fee]].concat(sc&&k==="g"?[["이후 12개월 요금",x12g],["마지막 6개월 요금 (선택약정 승계)",x6g]]:[[sc?"이후 18개월 요금":"남은 18개월 요금",s.chg]]);
 if(X.fam)base.push(["└ 온가족할인 30% (요금에 반영)",-(p1*6+p2*18)*0.3]);
-if(ci>0||ct>0){var cA=ci>0?Math.min(ci,Math.max(d.p-(k==="g"?g:0)-e,0)):(Math.min(ct,p1*pf)*6+Math.min(ct,p2*pf)*18);base.push(["└ 제휴카드할인 (반영됨)",-cA])}
-var mon=c.same?[["","",1],["예상 월 요금 (24개월)",s.t/24]]:[["예상 월 요금 · 처음 6개월",s.m6/6+dv],["예상 월 요금 · 이후 18개월",s.chg/18+dv]];
+if(ci>0||ct>0){var cA=ci>0?Math.min(ci,Math.max(d.p-(k==="g"?g:0)-e,0)):(sc&&k==="g"?Math.min(ct,p1*fg)*6+Math.min(ct,p2*fg)*12+Math.min(ct,p2*fs)*6:Math.min(ct,p1*pf)*6+Math.min(ct,p2*pf)*18);base.push(["└ 제휴카드할인 (반영됨)",-cA])}
+var scA=$(".scc").checked,x12=k==="g"?x12g:Math.max(p2*fs-ct,0)*12,x6=k==="g"?x6g:Math.max(p2*fs-ct,0)*6;
+var mon=c.same?(scA?[["","",1],["","",1],["예상 월 요금 (24개월)",s.t/24]]:[["","",1],["예상 월 요금 (24개월)",s.t/24]]):(sc?[["예상 월 요금 · 처음 6개월",s.m6/6+dv],["예상 월 요금 · 다음 12개월",x12/12+dv],["예상 월 요금 · 마지막 6개월",x6/6+dv]]:[["예상 월 요금 · 처음 6개월",s.m6/6+dv],["예상 월 요금 · 이후 18개월",s.chg/18+dv]]);
 $(".det",p).innerHTML=base.map(function(r){return '<div class="li"><span>'+r[0]+"</span><span>"+fmt(r[1])+"원</span></div>"}).join("");
 $(".mm",p).innerHTML=mon.map(function(r){return r[2]?'<div class="li m ph"><span>&nbsp;</span><span>&nbsp;</span></div>':'<div class="li m"><span>'+r[0]+"</span><span>"+fmt(r[1])+"원</span></div>"}).join("");
 $(".tot strong",p).textContent=fmt(s.t)+"원";
@@ -1106,7 +1118,8 @@ function cur(){var v=$(".dev-s").value;return v===""?{p:0}:DEVICES[+v]}
 function autoE(tB){
 var p=$("#A"),d=cur(),p1=pp($(".p1",p)),p2=pp($(".p2",p)),g=num($(".g",p));
 var fg=1-(X.fam?0.3:0),fs=fg-0.25,pc=function(f){return Math.max(p1*f-X.ct,0)*6+Math.max(p2*f-X.ct,0)*18};
-var cf=inst(1e6)/1e6+1,O={g:{m:pc(fg),b:d.p-g-X.ci},s:{m:pc(fs),b:d.p-X.ci}},best=null;
+var scc=$(".scc",p).checked,mg=scc?Math.max(p1*fg-X.ct,0)*6+Math.max(p2*fg-X.ct,0)*12+Math.max(p2*fs-X.ct,0)*6:pc(fg);
+var cf=inst(1e6)/1e6+1,O={g:{m:mg,b:d.p-g-X.ci},s:{m:pc(fs),b:d.p-X.ci}},best=null;
 (sel.A?[sel.A]:["g","s"]).forEach(function(k){var o=O[k],rt=(tB-o.m)/cf;if(rt<0)return;var e=Math.max(0,Math.ceil(o.b-rt));if(best===null||e<best)best=e});
 return best;
 }
@@ -1142,8 +1155,10 @@ var gCl={};
 function plist(){var s=pq.trim().replace(/\s/g,""),cv=ptgt?$("."+ptgt.w,$("#"+ptgt.id)).value:"",oth=ptgt?(ptgt.id==="B"&&ptgt.w==="p1"?$(".p2",$("#A")).value:(ptgt.id==="A"&&ptgt.w==="p2"?$(".p1",$("#B")).value:"")):"",h="",lg=null;PLANS.forEach(function(v,i){if(s&&(v.n+v.g).replace(/\s/g,"").indexOf(s)<0)return;if(v.g!==lg){if(lg!==null)h+='</div>';var cl=!!gCl[v.g];h+='<div class="ps" data-g="'+v.g+'"><span>'+v.g+'</span><span class="gv">'+(cl?"▾":"▴")+'</span></div><div class="pg"'+(cl?" hidden":"")+'>';lg=v.g}h+='<button type="button" class="pc'+(String(i)===cv?" on":"")+(oth!==""&&String(i)===oth&&String(i)!==cv?" rec":"")+'" data-i="'+i+'">'+(oth!==""&&String(i)===oth&&String(i)!==cv?'<em class="rl">'+(ptgt.id==="B"?"A 변경요금제":"B 현재요금제")+'</em>':"")+'<b>'+v.n+'</b><small>'+v.d+'</small><strong>월 '+fmt(v.p)+'원</strong></button>'});if(lg!==null)h+='</div>';$("#pl").innerHTML=h||'<p class="amsg">검색 결과가 없어요</p>'}
 $("#pm").addEventListener("click",function(e){if(e.target.id==="pm"||e.target.id==="px"){$("#pm").hidden=true;return}var ps=e.target.closest(".ps");if(ps){var gg=ps.dataset.g;gCl[gg]=!gCl[gg];ps.nextElementSibling.hidden=!!gCl[gg];ps.querySelector(".gv").textContent=gCl[gg]?"▾":"▴";return}var c=e.target.closest(".pc");if(c&&ptgt){$("."+ptgt.w,$("#"+ptgt.id)).value=c.dataset.i;$("#pm").hidden=true;chg()}});
 $("#pq").addEventListener("input",function(){pq=this.value;plist()});
+/* 요금제 검색: 돋보기 아이콘을 누르면 검색칸이 열리고, 다시 누르면 닫힘 */
+$("#psb").addEventListener("click",function(){var q=$("#pq");q.hidden=!q.hidden;this.classList.toggle("on",!q.hidden);if(!q.hidden)q.focus();else if(pq){pq="";q.value="";plist()}});
 $(".dev-s").innerHTML='<option value="" selected></option>'+DEVICES.map(function(v,i){return '<option value="'+i+'"></option>'}).join("");
-W.addEventListener("click",function(e){var dtb=e.target.closest(".dtb");if(dtb){var pn=dtb.closest(".panel");pn.classList.toggle("dopen");dtb.textContent=pn.classList.contains("dopen")?"상세 내역 접기 ▴":"상세 내역 보기 ▾";return}var pb=e.target.closest(".pbtn");if(pb&&!pb.disabled){ptgt={id:pb.closest(".panel").id,w:pb.dataset.w};pq="";$("#pq").value="";gCl={};PLANS.forEach(function(v){gCl[v.g]=true});plist();$("#pm").hidden=false;return}var o=e.target.closest(".opt");if(o){sel[o.closest(".panel").id]=o.dataset.k;all();return}var h=e.target.closest(".ph");if(h){h.closest(".panel").classList.toggle("closed");eq()}});
+W.addEventListener("click",function(e){var dtb=e.target.closest(".dtb");if(dtb){var pn=dtb.closest(".panel");pn.classList.toggle("dopen");dtb.textContent=pn.classList.contains("dopen")?"상세 내역 접기 ▴":"상세 내역 보기 ▾";return}var pb=e.target.closest(".pbtn");if(pb&&!pb.disabled){ptgt={id:pb.closest(".panel").id,w:pb.dataset.w};pq="";$("#pq").value="";$("#pq").hidden=true;$("#psb").classList.remove("on");gCl={};PLANS.forEach(function(v){gCl[v.g]=true});plist();$("#pm").hidden=false;return}var o=e.target.closest(".opt");if(o){sel[o.closest(".panel").id]=o.dataset.k;all();return}var h=e.target.closest(".ph");if(h){h.closest(".panel").classList.toggle("closed");eq()}});
 W.addEventListener("change",chg);
 W.addEventListener("input",function(e){var t=e.target;if(t.classList.contains("e")&&t.closest("#A"))$(".ac").checked=false;if(t.classList.contains("y")){var pos=t.selectionStart,before=t.value.slice(0,pos).replace(/[^0-9]/g,"").length,d=t.value.replace(/[^0-9]/g,"");t.value=d?Number(d).toLocaleString("ko-KR"):"";var n=0,i=0;for(;i<t.value.length&&n<before;i++){if(/[0-9]/.test(t.value[i]))n++}t.setSelectionRange(i,i)}chg()});
 function sync(d){
@@ -2026,6 +2041,26 @@ if(window.ResizeObserver)new ResizeObserver(fitStage).observe($("app"));
 fitStage();
 render();
 fitStage();
+/* ===== 열 때 PIN 잠금: Claude 아티팩트에서 열 때만, 열 때마다 (GitHub Pages에서는 바로 열림) ===== */
+(function(){
+  if(/github\.io$/.test(location.hostname))return;
+  var H=580012828538352,ov=document.createElement("div");ov.id="openLock";
+  ov.innerHTML='<div class="pinbox" tabindex="0"><div class="pinlock">🔒</div><div class="pinttl">스마트 플래너<br><span style="font-weight:500;font-size:13px;color:var(--sub)">핀번호 4자리를 입력해주세요</span></div><div class="pindots"><i></i><i></i><i></i><i></i></div><div class="pinmsg">&nbsp;</div><div class="pinpad">'+[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(k){return k===""?"<span></span>":'<button type="button" data-k="'+k+'">'+k+'</button>'}).join("")+'</div></div>';
+  document.body.appendChild(ov);
+  var box=ov.firstChild,val="",dots=box.querySelectorAll(".pindots i"),msg=box.querySelector(".pinmsg");
+  function paint(){dots.forEach(function(d,i){d.classList.toggle("on",i<val.length)})}
+  function push(k){
+    if(k==="⌫"){val=val.slice(0,-1);msg.innerHTML="&nbsp;";paint();return}
+    if(val.length>=4)return;val+=k;paint();
+    if(val.length===4){
+      if(pinHash("smartplanner-open:"+val)===H){ov.remove()}
+      else{msg.textContent="핀번호가 맞지 않아요";box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");setTimeout(function(){val="";paint()},350)}
+    }
+  }
+  box.addEventListener("click",function(e){var t=e.target.closest("button[data-k]");if(t){push(t.dataset.k);box.focus()}});
+  box.addEventListener("keydown",function(e){if(/^[0-9]$/.test(e.key))push(e.key);else if(e.key==="Backspace")push("⌫")});
+  setTimeout(function(){try{box.focus({preventScroll:true})}catch(e){}},30);
+})();
 </script>
 </body>
 </html>
