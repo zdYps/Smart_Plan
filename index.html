@@ -195,6 +195,7 @@ button{font:inherit;color:inherit}
 .cmpbtn:hover{background:var(--pri-bg)}
 .fam{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--pri);cursor:pointer}
 .fam input{width:16px;height:16px;margin:0;accent-color:var(--pri);cursor:pointer}
+.famw{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .lcol>.card:first-child>.row:last-child{margin-bottom:0} /* 맨 아래 여백 = 맨 위 여백(카드 안쪽 여백)과 동일 */
 .after6{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .after6[hidden]{display:none}
@@ -272,7 +273,7 @@ input:focus::-webkit-input-placeholder{color:transparent!important}
       <div class="chips" id="months"></div>
     </div>
 
-    <div class="sec secrow"><h2>📶 요금제</h2><label class="fam"><input type="checkbox" id="famChk"><span>온가족할인 30%</span></label></div>
+    <div class="sec secrow"><h2>📶 요금제</h2><span class="famw"><label class="fam"><input type="checkbox" id="fam10Chk"><span>온가족할인 10%</span></label><label class="fam"><input type="checkbox" id="famChk"><span>온가족할인 30%</span></label></span></div>
     <div class="row">
       <div class="lbl"></div>
       <div class="box pick" id="planBox" data-open="plan"><div class="pl"><h3 id="plName"></h3><div class="meta" id="plMeta"></div></div><div class="price" id="plPrice"></div></div>
@@ -454,7 +455,7 @@ function render(){
   const lump=st.month==="일시불"; // 일시불: 기기값을 이미 완납 → 월 요금에는 요금제만 포함
   const inst=lump?0:(principal+feeTotal)/n;
   const selDisc=d&&d.type==="select"&&L?L.price-L.sel:0;
-  const famDisc=st.fam&&L?Math.round(L.price*0.3):0; // 온가족할인 30%
+  const famDisc=st.fam&&L?Math.round(L.price*st.fam):0; // 온가족할인 10% 또는 30%
   const subFee=st.sub&&L?(st.sub.fee||0):0; // 구독혜택 후 월 구독료(0이면 무료)
   const usage=Math.max((L?L.price:0)-famDisc-selDisc-cardTel,0);
   const insP=st.ins==="Y"&&st.insProd?st.insProd.p:0; // 휴대폰보험 월 요금
@@ -470,7 +471,7 @@ function render(){
       <div class="li"><span>분할상환수수료</span><b>${P?won(feeTotal):"-"}</b></div>`;
   h+=`<div class="li big"><span>요금제<small>${L?L.name:"요금제를 선택해주세요"}</small></span><b>${L?won(usage+subFee):"-"}</b></div>`;
   if(L&&(famDisc||selDisc||cardTel||subFee))h+=`<div class="li"><span>월정액</span><b>${won(L.price)}</b></div>`;
-  if(famDisc)h+=`<div class="li"><span>온가족할인(30%)</span><b class="neg">-${won(famDisc)}</b></div>`;
+  if(famDisc)h+=`<div class="li"><span>온가족할인(${Math.round(st.fam*100)}%)</span><b class="neg">-${won(famDisc)}</b></div>`;
   if(selDisc)h+=`<div class="li"><span>선택약정할인(월)</span><b class="neg">-${won(selDisc)}</b></div>`;
   if(cardTel)h+=`<div class="li"><span>제휴카드할인(월)<small>${st.card}</small></span><b class="neg">-${won(cardTel)}</b></div>`;
   if(subFee)h+=`<div class="li"><span>구독혜택<small>${st.sub.text.split(" : ")[0]}</small></span><b>+${won(subFee)}</b></div>`;
@@ -480,12 +481,12 @@ function render(){
   $("totK").textContent=L2?"처음 6개월 월 이용요금":"월 이용요금";
   $("after6").hidden=!L2;
   if(L2){ // 6개월 후: 현재 기기값(월)과 변경 요금제 이용요금만 더해 따로 표시
-    const fam2=st.fam?Math.round(L2.price*0.3):0,sel2=d&&d.type==="select"?L2.price-L2.sel:0;
+    const fam2=st.fam?Math.round(L2.price*st.fam):0,sel2=d&&d.type==="select"?L2.price-L2.sel:0;
     const usage2=Math.max(L2.price-fam2-sel2-cardTel,0);
     let a="";
     a+=`<div class="li big"><span>요금제<small>${L2.name}</small></span><b>${won(usage2)}</b></div>`;
     if(fam2||sel2||cardTel)a+=`<div class="li"><span>월정액</span><b>${won(L2.price)}</b></div>`;
-    if(fam2)a+=`<div class="li"><span>온가족할인(30%)</span><b class="neg">-${won(fam2)}</b></div>`;
+    if(fam2)a+=`<div class="li"><span>온가족할인(${Math.round(st.fam*100)}%)</span><b class="neg">-${won(fam2)}</b></div>`;
     if(sel2)a+=`<div class="li"><span>선택약정할인(월)</span><b class="neg">-${won(sel2)}</b></div>`;
     if(cardTel)a+=`<div class="li"><span>제휴카드할인(월)</span><b class="neg">-${won(cardTel)}</b></div>`;
     if(insP)a+=`<div class="li"><span>분실&amp;파손 보험<small>${st.insProd.n}</small></span><b>월 ${won(insP)}</b></div>`;
@@ -736,8 +737,9 @@ $("rsvBtn").addEventListener("click",()=>{
     phone8:svc.length===11&&svc.startsWith("010")?svc.slice(3):"",
     dev:P?{b:P.b,g:P.g,name:P.name,cap:String(P.meta||"").split("|")[0].trim(),price:P.price,color:st.color||""}:null,
     contract:st.disc==="s24"?"선택약정":st.disc==="t24"?"공시지원금":"",
+    pay:P?(st.month==="일시불"?"일시불":"할부 "+st.month+"개월"):"", // 결제(분할상환 개월·일시불)
     plan:L?L.name:"",plan2:DATA.plan2?DATA.plan2.name:"",
-    extra:st.extra||0,fam:!!st.fam,
+    extra:st.extra||0,fam:st.fam===0.3?true:st.fam===0.1?"10%":false, // 온가족할인 30%/10%
     sub:st.sub?{type:st.sub.type,g:st.sub.g,o:(st.sub.o||[]).slice(),text:st.sub.text}:null,
     insYN:st.ins==="N"?"N":(st.ins==="Y"&&st.insProd?"Y":""),ins:st.insProd?st.insProd.n:"",insPrice:st.insProd?st.insProd.p:0,
     card:st.card==="none"?"선택 안함":(ci?ci.name:(st.card||"")),
@@ -1057,7 +1059,7 @@ var APR=0.059,MONTHS=24,SEL=0.75;
 var G={"삼성":["A","S","Z"],"애플":["일반","프로","듀오"]},brand="삼성",grp="S",sq="",ptgt=null,pq="";
 var CFG=[{id:"A",title:"요금제 유지 후 변경",p1:109000,g:750000,e:200000,p2:45000},{id:"B",title:"기존 요금제 유지",p1:45000,g:560000,e:0,same:true}];
 var sel={A:null,B:null};
-var X={fam:false,ci:0,ct:0,card:""}; // 메인에서 넘어온 온가족할인/제휴카드할인
+var X={fam:0,ci:0,ct:0,card:""}; // 메인에서 넘어온 온가족할인/제휴카드할인
 var $=function(s,r){return(r||root).querySelector(s)};
 var fmt=function(n){return Math.round(n).toLocaleString("ko-KR")};
 function pi(price){for(var i=0;i<PLANS.length;i++){if(PLANS[i].p===price)return i}return 0}
@@ -1090,7 +1092,7 @@ var c=CFG[id==="A"?0:1],p=$("#"+id),d=cur();
 if(c.same)$(".p2",p).value=$(".p1",p).value;updP(p,c);
 var p1=pp($(".p1",p)),p2=pp($(".p2",p));
 var g=num($(".g",p)),e=num($(".e",p));
-var fg=1-(X.fam?0.3:0),fs=fg-0.25,ci=X.ci,ct=X.ct;
+var fg=1-X.fam,fs=fg-0.25,ci=X.ci,ct=X.ct;
 var m6g=Math.max(p1*fg-ct,0)*6,c18g=Math.max(p2*fg-ct,0)*18,m6s=Math.max(p1*fs-ct,0)*6,c18s=Math.max(p2*fs-ct,0)*18;
 /* A: 마지막 6개월 선택약정 승계 체크 시 → 6개월 현재요금제 + 12개월 변경요금제 + 6개월 변경요금제(선택약정 25% 할인) */
 var sc=id==="A"&&$(".scc",p).checked,x12g=Math.max(p2*fg-ct,0)*12,x6g=Math.max(p2*fs-ct,0)*6;
@@ -1102,7 +1104,7 @@ $(".opts",p).innerHTML=cards.map(function(x){
 return '<button type="button" class="opt'+(k===x[0]?" on":"")+'" data-k="'+x[0]+'"><span class="r"></span><span><span class="ot">'+x[1]+'</span><span class="os">'+x[2]+'</span></span><span class="ov">'+fmt(R[x[0]].t)+"원</span></button>"}).join("")+'<div class="bw">'+(best==="g"&&diff>0?'<span class="bdg">더 저렴</span>':"")+'</div><div class="bw">'+(best==="s"&&diff>0?'<span class="bdg">더 저렴</span>':"")+'</div>';
 var s=R[k],dv=(R[k].rem+R[k].fee)/24,pf=(k==="g"?fg:fs);
 var base=[["6개월 요금",s.m6],["남은 기기값",s.rem],["할부수수료 (연 5.9%)",s.fee]].concat(sc&&k==="g"?[["이후 12개월 요금",x12g],["마지막 6개월 요금 (선택약정 승계)",x6g]]:[[sc?"이후 18개월 요금":"남은 18개월 요금",s.chg]]);
-if(X.fam)base.push(["└ 온가족할인 30% (요금에 반영)",-(p1*6+p2*18)*0.3]);
+if(X.fam)base.push(["└ 온가족할인 "+Math.round(X.fam*100)+"% (요금에 반영)",-(p1*6+p2*18)*X.fam]);
 if(ci>0||ct>0){var cA=ci>0?Math.min(ci,Math.max(d.p-(k==="g"?g:0)-e,0)):(sc&&k==="g"?Math.min(ct,p1*fg)*6+Math.min(ct,p2*fg)*12+Math.min(ct,p2*fs)*6:Math.min(ct,p1*pf)*6+Math.min(ct,p2*pf)*18);base.push(["└ 제휴카드할인 (반영됨)",-cA])}
 var scA=$(".scc").checked,x12=k==="g"?x12g:Math.max(p2*fs-ct,0)*12,x6=k==="g"?x6g:Math.max(p2*fs-ct,0)*6;
 var mon=c.same?(scA?[["","",1],["","",1],["예상 월 요금 (24개월)",s.t/24]]:[["","",1],["예상 월 요금 (24개월)",s.t/24]]):(sc?[["예상 월 요금 · 처음 6개월",s.m6/6+dv],["예상 월 요금 · 다음 12개월",x12/12+dv],["예상 월 요금 · 마지막 6개월",x6/6+dv]]:[["예상 월 요금 · 처음 6개월",s.m6/6+dv],["예상 월 요금 · 이후 18개월",s.chg/18+dv]]);
@@ -1117,7 +1119,7 @@ function pp(el){return el.value===""?0:PLANS[+el.value].p}
 function cur(){var v=$(".dev-s").value;return v===""?{p:0}:DEVICES[+v]}
 function autoE(tB){
 var p=$("#A"),d=cur(),p1=pp($(".p1",p)),p2=pp($(".p2",p)),g=num($(".g",p));
-var fg=1-(X.fam?0.3:0),fs=fg-0.25,pc=function(f){return Math.max(p1*f-X.ct,0)*6+Math.max(p2*f-X.ct,0)*18};
+var fg=1-X.fam,fs=fg-0.25,pc=function(f){return Math.max(p1*f-X.ct,0)*6+Math.max(p2*f-X.ct,0)*18};
 var scc=$(".scc",p).checked,mg=scc?Math.max(p1*fg-X.ct,0)*6+Math.max(p2*fg-X.ct,0)*12+Math.max(p2*fs-X.ct,0)*6:pc(fg);
 var cf=inst(1e6)/1e6+1,O={g:{m:mg,b:d.p-g-X.ci},s:{m:pc(fs),b:d.p-X.ci}},best=null;
 (sel.A?[sel.A]:["g","s"]).forEach(function(k){var o=O[k],rt=(tB-o.m)/cf;if(rt<0)return;var e=Math.max(0,Math.ceil(o.b-rt));if(best===null||e<best)best=e});
@@ -1162,7 +1164,7 @@ W.addEventListener("click",function(e){var dtb=e.target.closest(".dtb");if(dtb){
 W.addEventListener("change",chg);
 W.addEventListener("input",function(e){var t=e.target;if(t.classList.contains("e")&&t.closest("#A"))$(".ac").checked=false;if(t.classList.contains("y")){var pos=t.selectionStart,before=t.value.slice(0,pos).replace(/[^0-9]/g,"").length,d=t.value.replace(/[^0-9]/g,"");t.value=d?Number(d).toLocaleString("ko-KR"):"";var n=0,i=0;for(;i<t.value.length&&n<before;i++){if(/[0-9]/.test(t.value[i]))n++}t.setSelectionRange(i,i)}chg()});
 function sync(d){
-X={fam:!!d.fam,ci:d.cardInst||0,ct:d.cardTel||0,card:d.cardName||""};
+X={fam:+d.fam||0,ci:d.cardInst||0,ct:d.cardTel||0,card:d.cardName||""};
 var di=-1;DEVICES.forEach(function(v,i){if(di<0&&v.n===d.name&&v.p===d.price)di=i});
 if(di>=0){$(".dev-s").value=String(di);upd()}
 var pa=$("#A"),pi2=-1;
@@ -1930,8 +1932,10 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-p2none]")){DATA
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(!b)return;st.color=b.dataset.sw;render()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-supreset]");if(!b)return;const v=supValue(DATA.phone,DATA.plan);if(v!=null){DATA.discounts[0].amount=v;st.supSync=true;render()}});
 /* ===== 온가족할인 30% (선택한 요금제 월 요금에서 30% 차감) ===== */
-st.fam=false;
-document.addEventListener("change",e=>{if(e.target.id==="famChk"){st.fam=e.target.checked;render()}});
+st.fam=0; // 0, 0.1(10%), 0.3(30%) — 둘 중 하나만 선택
+document.addEventListener("change",e=>{const id=e.target.id;if(id!=="famChk"&&id!=="fam10Chk")return;
+  const r=id==="famChk"?0.3:0.1;st.fam=e.target.checked?r:0;
+  $(id==="famChk"?"fam10Chk":"famChk").checked=false;render()});
 /* ===== 날짜칸 (26.04.30 형식, 기본값=오늘) ===== */
 $("dateIn").addEventListener("input",e=>{
   const d=digits(e.target.value).slice(0,6);
